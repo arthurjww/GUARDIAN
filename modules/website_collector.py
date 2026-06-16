@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
 from datetime import datetime
 
-from db import get_conn
+from modules.db import get_conn
 
 
 DEFAULT_HEADERS = {

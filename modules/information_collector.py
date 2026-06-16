@@ -3,7 +3,7 @@ import traceback
 from email.message import Message
 
 try:
-    from website_collector import crawl_website
+    from modules.website_collector import crawl_website
 except Exception:
     crawl_website = None
 

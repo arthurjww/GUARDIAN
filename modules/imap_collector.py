@@ -12,7 +12,7 @@ from email.header import decode_header
 from email.utils import parseaddr, make_msgid
 from dotenv import load_dotenv
 
-from db import init_db, save_email, save_pdf, save_log
+from modules.db import init_db, save_email, save_pdf, save_log
 
 load_dotenv()
 
