@@ -1,0 +1,7 @@
+flask
+werkzeug
+python-dotenv
+requests
+beautifulsoup4
+pymupdf
+scikit-learn

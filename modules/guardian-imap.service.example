@@ -1,0 +1,20 @@
+[Unit]
+Description=Guardian AI IMAP Worker
+After=network.target redis-server.service
+
+[Service]
+Type=simple
+User=guardian
+Group=guardian
+WorkingDirectory=/home/guardian/GUARDIAN/Public
+EnvironmentFile=/home/guardian/GUARDIAN/.env
+ExecStart=/home/guardian/GUARDIAN/venv/bin/python imap_collector.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/guardian/GUARDIAN
+
+[Install]
+WantedBy=multi-user.target

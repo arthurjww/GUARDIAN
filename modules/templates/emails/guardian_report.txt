@@ -1,0 +1,30 @@
+{{ app_name }} - Resultado da análise de e-mail
+
+Classificação: {{ classification_label }}
+Nota de risco: {{ risk_score }}/10
+Confiança: {{ confidence_percent }}%
+
+Resumo:
+{{ summary }}
+
+Dados analisados:
+- Remetente: {{ sender }}
+- Assunto: {{ subject }}
+- Links: {{ links_total }}
+- PDFs: {{ pdfs_total }}
+- Imagens: {{ images_total }}
+- Arquivos: {{ files_total }}
+
+Principais evidências:
+{{ evidence_items_text }}
+
+{{ malware_analysis_text }}
+
+Recomendações:
+{{ recommendations_text }}
+
+Análise completa:
+{{ report_url }}
+
+Aviso: esta análise é automática e serve como apoio à decisão. Em caso de dúvida, confirme por canais oficiais.
+Gerado em {{ created_at }}.

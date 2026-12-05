@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f1f5f9;margin:0;padding:24px 0;">
+    <tr>
+      <td align="center" style="padding:0 12px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:720px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 14px 40px rgba(15,23,42,0.08);">
+          <tr>
+            <td style="background:#0f172a;padding:26px 30px;color:#ffffff;">
+              <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;font-weight:700;">{{ app_name }}</div>
+              <h1 style="margin:8px 0 0 0;font-size:24px;line-height:1.25;color:#ffffff;">Resultado da análise de e-mail</h1>
+              <p style="margin:8px 0 0 0;font-size:14px;line-height:1.55;color:#cbd5e1;">Relatório automático com base nas evidências encontradas.</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:28px 30px 18px 30px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid {{ classification_border }};background:{{ classification_background }};border-radius:16px;">
+                <tr>
+                  <td style="padding:22px;">
+                    <div style="font-size:14px;color:#475569;font-weight:700;margin-bottom:8px;">Classificação</div>
+                    <div style="font-size:28px;line-height:1.2;font-weight:800;color:{{ classification_color }};">{{ classification_emoji }} {{ classification_label }}</div>
+                    <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#334155;">{{ summary }}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 30px 18px 30px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td width="50%" valign="top" style="padding:0 8px 0 0;">
+                    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:18px;background:#ffffff;">
+                      <div style="font-size:13px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Nota de risco</div>
+                      <div style="margin-top:8px;font-size:32px;font-weight:900;color:#0f172a;">{{ risk_score }}/10</div>
+                      <div style="margin-top:10px;background:#e2e8f0;border-radius:999px;height:10px;overflow:hidden;">
+                        <div style="width:{{ risk_percent }}%;height:10px;background:{{ classification_color }};border-radius:999px;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td width="50%" valign="top" style="padding:0 0 0 8px;">
+                    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:18px;background:#ffffff;">
+                      <div style="font-size:13px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Confiança</div>
+                      <div style="margin-top:8px;font-size:32px;font-weight:900;color:#0f172a;">{{ confidence_percent }}%</div>
+                      <p style="margin:8px 0 0 0;font-size:13px;line-height:1.5;color:#64748b;">Baseada na quantidade e força das evidências.</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 30px 18px 30px;">
+              <div style="border:1px solid #e2e8f0;border-radius:14px;padding:18px;background:#ffffff;">
+                <h2 style="margin:0 0 12px 0;font-size:18px;color:#0f172a;">Dados analisados</h2>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:14px;line-height:1.55;color:#334155;">
+                  <tr><td style="padding:5px 0;color:#64748b;width:110px;">Remetente</td><td style="padding:5px 0;"><strong>{{ sender }}</strong></td></tr>
+                  <tr><td style="padding:5px 0;color:#64748b;width:110px;">Assunto</td><td style="padding:5px 0;">{{ subject }}</td></tr>
+                  <tr><td style="padding:5px 0;color:#64748b;width:110px;">Links</td><td style="padding:5px 0;">{{ links_total }}</td></tr>
+                  <tr><td style="padding:5px 0;color:#64748b;width:110px;">PDFs</td><td style="padding:5px 0;">{{ pdfs_total }}</td></tr>
+                  <tr><td style="padding:5px 0;color:#64748b;width:110px;">Imagens</td><td style="padding:5px 0;">{{ images_total }}</td></tr>
+                </table>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 30px 18px 30px;">
+              <div style="border:1px solid #e2e8f0;border-radius:14px;padding:18px;background:#ffffff;">
+                <h2 style="margin:0 0 12px 0;font-size:18px;color:#0f172a;">Principais evidências</h2>
+                {{ evidence_items }}
+              </div>
+            </td>
+          </tr>
+
+          {{ links_section }}
+          {{ pdfs_section }}
+
+          <tr>
+            <td style="padding:0 30px 22px 30px;">
+              <div style="border:1px solid #dbeafe;border-radius:14px;padding:18px;background:#eff6ff;">
+                <h2 style="margin:0 0 12px 0;font-size:18px;color:#1e3a8a;">Recomendações</h2>
+                {{ recommendations }}
+              </div>
+            </td>
+          </tr>
+
+          {{ report_button }}
+
+          <tr>
+            <td style="padding:18px 30px 28px 30px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+              <p style="margin:0;font-size:12px;line-height:1.55;color:#64748b;">
+                Esta análise é automática e serve como apoio à decisão. Ela não substitui a confirmação por canais oficiais da instituição envolvida.
+                Em caso de dúvida, acesse o site oficial digitando o endereço manualmente ou entre em contato por telefone oficial.
+              </p>
+              <p style="margin:10px 0 0 0;font-size:12px;line-height:1.55;color:#94a3b8;">
+                Gerado em {{ created_at }} · {{ app_name }}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,226 @@
+from __future__ import annotations
+
+import hmac
+import os
+import secrets
+import time
+from datetime import datetime, timedelta
+from functools import wraps
+from typing import Optional
+
+from flask import abort, request, session
+from werkzeug.security import check_password_hash, generate_password_hash
+
+try:
+    import pyotp
+except Exception:
+    pyotp = None
+
+from guardian_db_extensions import get_conn, init_intelligence_tables, now_iso
+
+SESSION_IDLE_MINUTES = int(os.getenv("GUARDIAN_ADMIN_SESSION_IDLE_MINUTES", "30"))
+MAX_LOGIN_ATTEMPTS = int(os.getenv("GUARDIAN_ADMIN_MAX_LOGIN_ATTEMPTS", "5"))
+LOCK_MINUTES = int(os.getenv("GUARDIAN_ADMIN_LOCK_MINUTES", "15"))
+
+
+def init_admin_security_tables() -> None:
+    init_intelligence_tables()
+    with get_conn() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS admin_users_secure (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                is_active INTEGER DEFAULT 1,
+                failed_attempts INTEGER DEFAULT 0,
+                locked_until TEXT,
+                last_login_at TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS admin_login_audit (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT,
+                ip_address TEXT,
+                success INTEGER DEFAULT 0,
+                reason TEXT,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_admin_login_audit_ip ON admin_login_audit(ip_address, created_at);
+            """
+        )
+
+        username = os.getenv("GUARDIAN_ADMIN_USER", "admin")
+        configured_hash = os.getenv("GUARDIAN_ADMIN_PASSWORD_HASH", "").strip()
+        legacy_password = os.getenv("GUARDIAN_ADMIN_PASS", "").strip()
+        row = conn.execute("SELECT id FROM admin_users_secure WHERE username=?", (username,)).fetchone()
+        if not row and (configured_hash or legacy_password):
+            password_hash = configured_hash or generate_password_hash(legacy_password)
+            conn.execute(
+                "INSERT INTO admin_users_secure (username,password_hash,is_active,created_at,updated_at) VALUES (?,?,1,?,?)",
+                (username, password_hash, now_iso(), now_iso()),
+            )
+        conn.commit()
+
+
+def client_ip() -> str:
+    # Confie em X-Forwarded-For apenas quando o app estiver realmente atrás do Nginx controlado por você.
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    return (forwarded.split(",")[0].strip() if forwarded else (request.remote_addr or "unknown"))
+
+
+def _parse_dt(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except Exception:
+        return None
+
+
+def login_allowed(username: str, ip_address: str) -> tuple[bool, str]:
+    init_admin_security_tables()
+    cutoff = (datetime.now() - timedelta(minutes=LOCK_MINUTES)).isoformat(timespec="seconds")
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM admin_users_secure WHERE username=?", (username,)).fetchone()
+        if row:
+            locked_until = _parse_dt(row["locked_until"])
+            if locked_until and locked_until > datetime.now():
+                return False, "account_locked"
+        recent = conn.execute(
+            "SELECT COUNT(*) FROM admin_login_audit WHERE ip_address=? AND success=0 AND created_at>=?",
+            (ip_address, cutoff),
+        ).fetchone()[0]
+        if int(recent) >= MAX_LOGIN_ATTEMPTS:
+            return False, "ip_rate_limited"
+    return True, "ok"
+
+
+def verify_admin_credentials(username: str, password: str, totp_code: str = "") -> tuple[bool, str]:
+    init_admin_security_tables()
+    ip = client_ip()
+    allowed, reason = login_allowed(username, ip)
+    if not allowed:
+        _audit(username, ip, False, reason)
+        return False, reason
+
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM admin_users_secure WHERE username=? AND is_active=1", (username,)).fetchone()
+        if not row or not check_password_hash(row["password_hash"], password):
+            if row:
+                attempts = int(row["failed_attempts"] or 0) + 1
+                locked_until = None
+                if attempts >= MAX_LOGIN_ATTEMPTS:
+                    locked_until = (datetime.now() + timedelta(minutes=LOCK_MINUTES)).isoformat(timespec="seconds")
+                conn.execute(
+                    "UPDATE admin_users_secure SET failed_attempts=?, locked_until=?, updated_at=? WHERE id=?",
+                    (attempts, locked_until, now_iso(), row["id"]),
+                )
+                conn.commit()
+            _audit(username, ip, False, "invalid_credentials")
+            return False, "invalid_credentials"
+
+        secret = os.getenv("GUARDIAN_ADMIN_TOTP_SECRET", "").strip()
+        if secret:
+            if pyotp is None:
+                _audit(username, ip, False, "totp_dependency_missing")
+                return False, "totp_dependency_missing"
+            if not pyotp.TOTP(secret).verify(totp_code or "", valid_window=1):
+                _audit(username, ip, False, "invalid_totp")
+                return False, "invalid_totp"
+
+        conn.execute(
+            "UPDATE admin_users_secure SET failed_attempts=0, locked_until=NULL, last_login_at=?, updated_at=? WHERE id=?",
+            (now_iso(), now_iso(), row["id"]),
+        )
+        conn.commit()
+    _audit(username, ip, True, "ok")
+    return True, "ok"
+
+
+def _audit(username: str, ip: str, success: bool, reason: str) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO admin_login_audit (username,ip_address,success,reason,created_at) VALUES (?,?,?,?,?)",
+            (username, ip, int(success), reason, now_iso()),
+        )
+        conn.commit()
+
+
+def totp_enabled() -> bool:
+    return bool(os.getenv("GUARDIAN_ADMIN_TOTP_SECRET", "").strip())
+
+
+def csrf_token() -> str:
+    token = session.get("admin_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["admin_csrf_token"] = token
+    return token
+
+
+def _valid_csrf() -> bool:
+    expected = str(session.get("admin_csrf_token") or "")
+    supplied = str(request.form.get("csrf_token") or request.headers.get("X-CSRF-Token") or "")
+    return bool(expected and supplied and hmac.compare_digest(expected, supplied))
+
+
+def init_admin_security(app) -> None:
+    init_admin_security_tables()
+
+    # Não sobrescrevemos SESSION_COOKIE_SECURE aqui.
+    # Essa configuração pertence ao admin_app.py.
+    app.config.setdefault(
+        "SESSION_COOKIE_HTTPONLY",
+        True,
+    )
+
+    app.config.setdefault(
+        "SESSION_COOKIE_SAMESITE",
+        "Strict",
+    )
+
+    @app.context_processor
+    def _security_context():
+        return {
+            "csrf_token": csrf_token,
+            "totp_enabled": totp_enabled(),
+        }
+
+    @app.before_request
+    def _admin_guard():
+        if not request.path.startswith("/admin"):
+            return None
+
+        now_ts = int(time.time())
+        if session.get("admin_logged"):
+            last = int(session.get("admin_last_activity") or now_ts)
+            if now_ts - last > SESSION_IDLE_MINUTES * 60:
+                session.clear()
+            else:
+                session["admin_last_activity"] = now_ts
+
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.endpoint != "admin.login":
+            if not session.get("admin_logged") or not _valid_csrf():
+                abort(403)
+        return None
+
+    @app.after_request
+    def _security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.socket.io; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        )
+        if os.getenv("GUARDIAN_HSTS", "1") == "1":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        return response
+
+
+def validate_csrf_request() -> bool:
+    return _valid_csrf()

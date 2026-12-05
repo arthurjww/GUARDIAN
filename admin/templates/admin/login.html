@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{ title }} · {{ app_name }}</title>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1524;
+      --panel-2: #111a2b;
+      --panel-3: #172236;
+
+      --border: #22304a;
+      --border-hover: #315078;
+
+      --text: #edf3ff;
+      --muted: #8fa0b9;
+
+      --primary: #3b82f6;
+      --primary-strong: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(
+          circle at 18% 18%,
+          rgba(37, 99, 235, 0.15),
+          transparent 34%
+        ),
+        radial-gradient(
+          circle at 82% 82%,
+          rgba(14, 165, 233, 0.08),
+          transparent 30%
+        ),
+        var(--bg);
+
+      color: var(--text);
+
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      display: grid;
+      place-items: center;
+
+      padding: 28px 18px;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .login-shell {
+      width: min(1080px, 100%);
+      min-height: 630px;
+
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+
+      background: rgba(14, 21, 36, 0.96);
+
+      border: 1px solid var(--border);
+      border-radius: 26px;
+
+      overflow: hidden;
+
+      box-shadow: var(--shadow);
+
+      position: relative;
+    }
+
+    /* ======================================================
+       LADO ESQUERDO
+       ====================================================== */
+
+    .login-visual {
+      position: relative;
+      padding: 54px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(37, 99, 235, 0.21),
+          rgba(7, 11, 20, 0.65)
+        ),
+        #0a1120;
+
+      border-right: 1px solid var(--border);
+
+      overflow: hidden;
+    }
+
+    .login-visual::before,
+    .login-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .login-visual::before {
+      width: 360px;
+      height: 360px;
+
+      top: -120px;
+      right: -110px;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.23),
+          rgba(59, 130, 246, 0)
+        );
+    }
+
+    .login-visual::after {
+      width: 280px;
+      height: 280px;
+
+      bottom: -115px;
+      left: -90px;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(14, 165, 233, 0.14),
+          rgba(14, 165, 233, 0)
+        );
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #60a5fa
+        );
+
+      color: white;
+
+      font-size: 21px;
+      font-weight: 1000;
+
+      box-shadow:
+        0 12px 30px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-copy strong {
+      display: block;
+
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-copy span {
+      display: block;
+
+      margin-top: 2px;
+
+      font-size: 11px;
+      color: var(--muted);
+
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      font-weight: 800;
+    }
+
+    .visual-copy {
+      position: relative;
+      z-index: 2;
+
+      max-width: 530px;
+    }
+
+    .visual-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      margin-bottom: 18px;
+
+      padding: 7px 10px;
+
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 999px;
+
+      background: rgba(37, 99, 235, 0.11);
+
+      color: #9cc5ff;
+
+      font-size: 11px;
+      font-weight: 900;
+
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .visual-kicker-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 999px;
+
+      background: #60a5fa;
+
+      box-shadow:
+        0 0 0 5px rgba(96, 165, 250, 0.08);
+    }
+
+    .visual-copy h1 {
+      margin: 0;
+
+      max-width: 500px;
+
+      font-size: clamp(38px, 5vw, 56px);
+      line-height: 1.02;
+
+      letter-spacing: -0.055em;
+
+      color: #ffffff;
+    }
+
+    .visual-copy p {
+      margin: 22px 0 0;
+
+      max-width: 470px;
+
+      font-size: 14px;
+      line-height: 1.75;
+
+      color: #9cadc4;
+    }
+
+    .visual-features {
+      position: relative;
+      z-index: 2;
+
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      gap: 10px;
+
+      margin-top: 34px;
+    }
+
+    .feature {
+      padding: 12px;
+
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      border-radius: 12px;
+
+      background: rgba(15, 23, 42, 0.38);
+
+      backdrop-filter: blur(8px);
+
+      color: #b6c5d8;
+
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .feature strong {
+      display: block;
+
+      margin-bottom: 3px;
+
+      color: #f3f7ff;
+
+      font-size: 12px;
+    }
+
+    .visual-footer {
+      position: relative;
+      z-index: 2;
+
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+
+      padding-top: 26px;
+
+      color: #6f819b;
+
+      font-size: 11px;
+    }
+
+    /* ======================================================
+       LADO DIREITO
+       ====================================================== */
+
+    .login-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 48px 44px;
+
+      background: var(--panel);
+    }
+
+    .login-box {
+      width: min(390px, 100%);
+    }
+
+    .mobile-brand {
+      display: none;
+
+      align-items: center;
+      gap: 10px;
+
+      margin-bottom: 28px;
+    }
+
+    .mobile-brand .brand-mark {
+      width: 40px;
+      height: 40px;
+
+      font-size: 18px;
+    }
+
+    .login-header {
+      margin-bottom: 28px;
+    }
+
+    .login-header .eyebrow {
+      display: inline-block;
+
+      margin-bottom: 9px;
+
+      color: #6f819b;
+
+      font-size: 10px;
+      font-weight: 900;
+
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+
+    .login-header h2 {
+      margin: 0;
+
+      font-size: 30px;
+      letter-spacing: -0.045em;
+
+      color: #ffffff;
+    }
+
+    .login-header p {
+      margin: 9px 0 0;
+
+      color: var(--muted);
+
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* ======================================================
+       FLASHES
+       ====================================================== */
+
+    .flash-wrap {
+      margin-bottom: 18px;
+    }
+
+    .flash {
+      margin-bottom: 9px;
+
+      padding: 11px 12px;
+
+      border: 1px solid var(--border);
+      border-radius: 11px;
+
+      background: var(--panel-2);
+
+      color: #cbd7e8;
+
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .flash.success {
+      border-color: rgba(34, 197, 94, 0.32);
+      background: rgba(34, 197, 94, 0.08);
+      color: #9ce7b4;
+    }
+
+    .flash.error,
+    .flash.danger {
+      border-color: rgba(239, 68, 68, 0.34);
+      background: rgba(239, 68, 68, 0.09);
+      color: #ffaaaa;
+    }
+
+    .flash.warning {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+      color: #ffd17d;
+    }
+
+    /* ======================================================
+       FORM
+       ====================================================== */
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+
+      margin-bottom: 7px;
+
+      color: #bdc9da;
+
+      font-size: 11px;
+      font-weight: 850;
+
+      letter-spacing: 0.01em;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field-icon {
+      position: absolute;
+
+      left: 13px;
+      top: 50%;
+
+      transform: translateY(-50%);
+
+      width: 18px;
+
+      color: #64748b;
+
+      text-align: center;
+
+      pointer-events: none;
+    }
+
+    .field-wrap input {
+      width: 100%;
+
+      padding: 13px 42px 13px 40px;
+
+      border: 1px solid var(--border);
+      border-radius: 12px;
+
+      background: #0b1321;
+
+      color: var(--text);
+
+      font: inherit;
+      font-size: 13px;
+
+      outline: none;
+
+      transition:
+        border-color 0.16s ease,
+        box-shadow 0.16s ease,
+        background 0.16s ease;
+    }
+
+    .field-wrap input::placeholder {
+      color: #526178;
+    }
+
+    .field-wrap input:focus {
+      border-color: var(--primary);
+
+      background: #0c1626;
+
+      box-shadow:
+        0 0 0 3px rgba(59, 130, 246, 0.11);
+    }
+
+    .password-toggle {
+      position: absolute;
+
+      top: 50%;
+      right: 8px;
+
+      transform: translateY(-50%);
+
+      width: 32px;
+      height: 32px;
+
+      display: grid;
+      place-items: center;
+
+      border: 0;
+      border-radius: 8px;
+
+      background: transparent;
+      color: #66768d;
+
+      cursor: pointer;
+
+      font-size: 14px;
+    }
+
+    .password-toggle:hover {
+      color: #a9bad0;
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .login-button {
+      width: 100%;
+
+      margin-top: 6px;
+
+      padding: 13px 16px;
+
+      border: 1px solid var(--primary-strong);
+      border-radius: 12px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #3b82f6
+        );
+
+      color: white;
+
+      font: inherit;
+      font-size: 13px;
+      font-weight: 900;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 12px 28px rgba(37, 99, 235, 0.20);
+
+      transition:
+        transform 0.14s ease,
+        box-shadow 0.14s ease;
+    }
+
+    .login-button:hover {
+      transform: translateY(-1px);
+
+      box-shadow:
+        0 16px 34px rgba(37, 99, 235, 0.27);
+    }
+
+    .login-button:active {
+      transform: translateY(0);
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+
+      margin-top: 20px;
+
+      padding: 11px 12px;
+
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      border-radius: 11px;
+
+      background: rgba(15, 23, 42, 0.37);
+
+      color: #73849d;
+
+      font-size: 10.5px;
+      line-height: 1.55;
+    }
+
+    .security-note strong {
+      display: block;
+
+      margin-bottom: 2px;
+
+      color: #9babc1;
+
+      font-size: 11px;
+    }
+
+    .security-icon {
+      flex: 0 0 auto;
+
+      width: 25px;
+      height: 25px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 8px;
+
+      background: rgba(59, 130, 246, 0.11);
+      color: #7fb1ff;
+    }
+
+    .panel-footer {
+      margin-top: 26px;
+
+      text-align: center;
+
+      color: #56647a;
+
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    /* ======================================================
+       RESPONSIVO
+       ====================================================== */
+
+    @media (max-width: 880px) {
+      body {
+        display: block;
+        padding: 0;
+      }
+
+      .login-shell {
+        min-height: 100vh;
+
+        grid-template-columns: 1fr;
+
+        border: 0;
+        border-radius: 0;
+
+        box-shadow: none;
+      }
+
+      .login-visual {
+        display: none;
+      }
+
+      .login-panel {
+        min-height: 100vh;
+
+        padding: 34px 22px;
+      }
+
+      .mobile-brand {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .login-panel {
+        padding: 28px 18px;
+      }
+
+      .login-header h2 {
+        font-size: 27px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-shell">
+
+    <!-- ==================================================
+         LADO VISUAL
+         ================================================== -->
+    <section class="login-visual">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+
+        <div class="brand-copy">
+          <strong>{{ app_name }}</strong>
+          <span>Control Center</span>
+        </div>
+      </div>
+
+      <div class="visual-copy">
+        <div class="visual-kicker">
+          <span class="visual-kicker-dot"></span>
+          Administrative Console
+        </div>
+
+        <h1>
+          Observe, treine e controle o Guardian.
+        </h1>
+
+        <p>
+          Acesse o ambiente administrativo para acompanhar análises,
+          monitorar recursos do servidor, revisar datasets, gerenciar modelos
+          e investigar eventos do Guardian AI.
+        </p>
+
+        <div class="visual-features">
+          <div class="feature">
+            <strong>System Monitor</strong>
+            CPU, memória, armazenamento e saúde do servidor.
+          </div>
+
+          <div class="feature">
+            <strong>Data Explorer</strong>
+            E-mails, arquivos, textos, links e relatórios.
+          </div>
+
+          <div class="feature">
+            <strong>Model Management</strong>
+            Treinamento, versionamento e testes do BERTimbau.
+          </div>
+
+          <div class="feature">
+            <strong>Observability</strong>
+            Logs centralizados e histórico de eventos do sistema.
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-footer">
+        <span>Guardian AI</span>
+        <span>v{{ app_version }}</span>
+      </div>
+    </section>
+
+    <!-- ==================================================
+         LOGIN
+         ================================================== -->
+    <section class="login-panel">
+      <div class="login-box">
+
+        <div class="mobile-brand">
+          <div class="brand-mark">G</div>
+
+          <div class="brand-copy">
+            <strong>{{ app_name }}</strong>
+            <span>Control Center</span>
+          </div>
+        </div>
+
+        <div class="login-header">
+          <span class="eyebrow">
+            Restricted Access
+          </span>
+
+          <h2>
+            Bem-vindo de volta
+          </h2>
+
+          <p>
+            Entre com suas credenciais administrativas para continuar.
+          </p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-wrap">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" autocomplete="on">
+          <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+          >
+
+          <div class="form-group">
+            <label for="username">
+              Usuário
+            </label>
+
+            <div class="field-wrap">
+              <span class="field-icon">
+                @
+              </span>
+
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="admin"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                autofocus
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">
+              Senha
+            </label>
+
+            <div class="field-wrap">
+              <span class="field-icon">
+                ●
+              </span>
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Sua senha administrativa"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                class="password-toggle"
+                type="button"
+                id="passwordToggle"
+                aria-label="Mostrar senha"
+                title="Mostrar senha"
+              >
+                ◉
+              </button>
+            </div>
+          </div>
+
+          {% if totp_enabled %}
+          <div class="form-group">
+            <label for="totp_code">
+              Código de autenticação
+            </label>
+
+            <div class="field-wrap">
+              <span class="field-icon">
+                #
+              </span>
+
+              <input
+                type="text"
+                id="totp_code"
+                name="totp_code"
+                placeholder="000000"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                required
+              >
+            </div>
+          </div>
+          {% endif %}
+
+          <button
+            class="login-button"
+            type="submit"
+          >
+            Entrar no Guardian
+          </button>
+        </form>
+
+        <div class="security-note">
+          <div class="security-icon">
+            ✓
+          </div>
+
+          <div>
+            <strong>
+              Ambiente administrativo
+            </strong>
+
+            Este painel contém dados sensíveis do Guardian.
+            Utilize apenas em dispositivos e redes confiáveis.
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          {{ app_name }} · Administrative Control Center
+          <br>
+          Version {{ app_version }}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const input = document.getElementById("password");
+      const button = document.getElementById("passwordToggle");
+
+      if (!input || !button) {
+        return;
+      }
+
+      button.addEventListener("click", () => {
+        const showing = input.type === "text";
+
+        input.type = showing
+          ? "password"
+          : "text";
+
+        button.textContent = showing
+          ? "◉"
+          : "◎";
+
+        button.setAttribute(
+          "aria-label",
+          showing
+            ? "Mostrar senha"
+            : "Ocultar senha"
+        );
+
+        button.setAttribute(
+          "title",
+          showing
+            ? "Mostrar senha"
+            : "Ocultar senha"
+        );
+      });
+    })();
+  </script>
+</body>
+</html>

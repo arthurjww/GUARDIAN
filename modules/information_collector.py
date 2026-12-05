@@ -5,7 +5,10 @@ from email.message import Message
 try:
     from modules.website_collector import crawl_website
 except Exception:
-    crawl_website = None
+    try:
+        from website_collector import crawl_website
+    except Exception:
+        crawl_website = None
 
 
 URL_REGEX = re.compile(
